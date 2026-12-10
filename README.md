@@ -1,6 +1,6 @@
 # STM32 HAL Peripheral Implementations & Embedded C Labs
 
-Embedded firmware implementations developed in **C** for the **STM32F103C8Tx** (ARM Cortex-M3) microcontroller using **STM32CubeIDE** and the **STM32 HAL Library**. The repository demonstrates interrupt-driven serial/sensor telemetry and multi-channel DMA-assisted robotic gripper control.
+Embedded firmware implementations developed in **C** for the **STM32F103C8Tx** (ARM Cortex-M3) microcontroller using **STM32CubeIDE** and the **STM32 HAL Library**. The repository demonstrates interrupt-driven serial/sensor telemetry, multi-channel DMA-assisted robotic gripper control, and non-blocking EXTI/PWM state-machine lighting control.
 
 ---
 
@@ -14,6 +14,8 @@ stm32-hal-peripheral-labs/
 ├── 02-adc-dma-servo-pwm/
 │   ├── main.c                # 3-channel ADC scan with DMA, 3-axis servo PWM & timer interrupt feedback
 │   └── adc-dma-pwm.png       # STM32CubeMX pinout configuration (ADC1, TIM3 PWM, GPIO & USART1)
+├── 03-exti-pwm-led-modes/
+│   └── main.c                # Debounced EXTI mode switcher & non-blocking 12-bit PWM LED controller
 └── README.md                 # Project documentation
 ```
 
@@ -34,6 +36,12 @@ stm32-hal-peripheral-labs/
 * **Architecture:** Continuously samples 3 potentiometers via DMA without CPU overhead and maps each joint to its kinematic pulse width: Lower Arm (`1000–1500 µs`, $0^\circ\text{–}90^\circ$), Elbow (`1000–2000 µs`, $-90^\circ\text{–}+90^\circ$), and Gripper (`1000–1166 µs`, $0^\circ\text{–}30^\circ$). A non-blocking `TIM1` ISR monitors the touch sensor (`PD1`) to toggle `PC13` upon object contact.
 
 ![Gripper Pinout](02-adc-dma-servo-pwm/adc-dma-pwm.png)
+
+---
+
+### 3. Debounced EXTI & Non-Blocking 12-Bit PWM LED Controller (`03-exti-pwm-led-modes/`)
+* **Peripherals:** `EXTI1` rising-edge interrupt (`PA1` with internal pull-down), `ADC1` Channel 0 (`PA0`), and `TIM1` Channel 1 (`PA8`, 12-bit PWM period `0–4095`).
+* **Architecture:** Implements a 200 ms `HAL_GetTick()` software-debounced external interrupt callback to cycle through three non-blocking lighting modes (static 1:1 brightness, breathing fade, and strobe), dynamically adjusting duty cycle or transition speed from the 12-bit ADC potentiometer reading.
 
 ---
 
