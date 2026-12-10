@@ -15,7 +15,8 @@ stm32-hal-peripheral-labs/
 │   ├── main.c                # 3-channel ADC scan with DMA, 3-axis servo PWM & timer interrupt feedback
 │   └── adc-dma-pwm.png       # STM32CubeMX pinout configuration (ADC1, TIM3 PWM, GPIO & USART1)
 ├── 03-exti-pwm-led-modes/
-│   └── main.c                # Debounced EXTI mode switcher & non-blocking 12-bit PWM LED controller
+│   ├── main.c                # Debounced EXTI mode switcher & non-blocking 12-bit PWM LED controller
+│   └── led.png               # STM32CubeMX pinout configuration (ADC1_IN0, EXTI1 & TIM1_CH1)
 └── README.md                 # Project documentation
 ```
 
@@ -40,8 +41,10 @@ stm32-hal-peripheral-labs/
 ---
 
 ### 3. Debounced EXTI & Non-Blocking 12-Bit PWM LED Controller (`03-exti-pwm-led-modes/`)
-* **Peripherals:** `EXTI1` rising-edge interrupt (`PA1` with internal pull-down), `ADC1` Channel 0 (`PA0`), and `TIM1` Channel 1 (`PA8`, 12-bit PWM period `0–4095`).
+* **Peripherals:** `EXTI1` rising-edge interrupt (`PA1` push-button with internal pull-down), `ADC1` Channel 0 (`PA0` potentiometer), and `TIM1` Channel 1 (`PA8`, 12-bit PWM period `0–4095`).
 * **Architecture:** Implements a 200 ms `HAL_GetTick()` software-debounced external interrupt callback to cycle through three non-blocking lighting modes (static 1:1 brightness, breathing fade, and strobe), dynamically adjusting duty cycle or transition speed from the 12-bit ADC potentiometer reading.
+
+![LED Modes Pinout](03-exti-pwm-led-modes/led.png)
 
 ---
 
