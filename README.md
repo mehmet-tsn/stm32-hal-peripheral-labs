@@ -1,6 +1,6 @@
 # STM32 HAL Peripheral Implementations & Embedded C Labs
 
-Embedded firmware implementations developed in **C** for the **STM32F103C8Tx** (ARM Cortex-M3) microcontroller using **STM32CubeIDE** and the **STM32 HAL Library**. The repository covers interrupt-driven serial/sensor telemetry and DMA-assisted analog-to-PWM actuator control.
+Embedded firmware implementations developed in **C** for the **STM32F103C8Tx** (ARM Cortex-M3) microcontroller using **STM32CubeIDE** and the **STM32 HAL Library**. The repository demonstrates interrupt-driven serial/sensor telemetry and multi-channel DMA-assisted robotic gripper control.
 
 ---
 
@@ -12,8 +12,8 @@ stm32-hal-peripheral-labs/
 │   ├── main.c                # Interrupt-driven UART command parser & I2C sensor telemetry framing
 │   └── uart-i2c.png          # STM32CubeMX pinout configuration (USART1 & I2C1)
 ├── 02-adc-dma-servo-pwm/
-│   ├── main.c                # Continuous ADC with DMA transfer mapped to 50Hz TIM1 servo PWM
-│   └── adc-dma-pwm.png       # STM32CubeMX pinout configuration (ADC1_IN0 & TIM1_CH1)
+│   ├── main.c                # 3-channel ADC scan with DMA, 3-axis servo PWM & timer interrupt feedback
+│   └── adc-dma-pwm.png       # STM32CubeMX pinout configuration (ADC1, TIM3 PWM, GPIO & USART1)
 └── README.md                 # Project documentation
 ```
 
@@ -29,11 +29,11 @@ stm32-hal-peripheral-labs/
 
 ---
 
-### 2. DMA-Driven Potentiometer ADC to 50Hz Servo PWM (`02-adc-dma-servo-pwm/`)
-* **Peripherals:** `ADC1` Channel 0 (`PA0`) with `DMA1` Channel 1 circular/continuous transfer, `TIM1` Channel 1 (`PA8` PWM), and `PC13` status indicator.
-* **Architecture:** Offloads 12-bit analog sampling (`0–4095`) to memory via DMA without CPU overhead, scales the reading to 8-bit resolution (`0–255`), and modulates `TIM1` compare registers (`1000–2000 µs` pulse width at `50 Hz`) for robotic joint servo positioning.
+### 2. Multi-Channel ADC-DMA 3-Axis Robotic Gripper Controller (`02-adc-dma-servo-pwm/`)
+* **Peripherals:** `ADC1` Scan Mode (`PA0`, `PA1`, `PA2`) with `DMA1` Channel 1 circular transfer, `TIM3` 50Hz PWM (`CH1` on `PA6`, `CH2` on `PA7`, `CH3` on `PB0`), `TIM1` 10Hz Base Interrupt, `PD1` digital touch input (`AFIO PD01` remap), and `PC13` status indicator.
+* **Architecture:** Continuously samples 3 potentiometers via DMA without CPU overhead and maps each joint to its kinematic pulse width: Lower Arm (`1000–1500 µs`, $0^\circ\text{–}90^\circ$), Elbow (`1000–2000 µs`, $-90^\circ\text{–}+90^\circ$), and Gripper (`1000–1166 µs`, $0^\circ\text{–}30^\circ$). A non-blocking `TIM1` ISR monitors the touch sensor (`PD1`) to toggle `PC13` upon object contact.
 
-![ADC-DMA-PWM Pinout](02-adc-dma-servo-pwm/adc-dma-pwm.png)
+![Gripper Pinout](02-adc-dma-servo-pwm/adc-dma-pwm.png)
 
 ---
 
