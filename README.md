@@ -4,6 +4,13 @@ Embedded firmware implementations developed in **C** for the **STM32F103C8Tx** (
 
 ---
 
+## Development Status
+
+* **Project Stage:** **Active Development (Work in Progress).**
+* **Current & Upcoming Modules:** Core UART/I2C telemetry, multi-channel ADC-DMA PWM control, and debounced EXTI state machines are implemented and verified. Additional firmware labs—including **SPI peripheral drivers, hardware timer input capture, and FreeRTOS task scheduling**—are actively being developed and added incrementally.
+
+---
+
 ## Repository Structure
 
 ```text
